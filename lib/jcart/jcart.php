@@ -47,6 +47,21 @@ class Jcart {
 	}
 
 	/**
+	* Return the specified number of tabs to improve readability of HTML output
+	*
+	* @param int $n
+	* @return string
+	*/
+	private function insert_tabs($n) {
+		$tabs = '';
+		while ($n > 0) {
+			$tabs .= "\t";
+			--$n;
+		}
+		return $tabs;
+	}
+
+	/**
 	* Add an item to the cart
 	*
 	* @param string $id
@@ -413,38 +428,28 @@ class Jcart {
 		////////////////////////////////////////////////////////////////////////
 		// Output the cart
 
-    // Return specified number of tabs to improve readability of HTML output
-    function insertTab($n) {
-      $tabs = null;
-      while ($n > 0) {
-        $tabs .= "\t";
-        --$n;
-      }
-      return $tabs;
-    }
-
 		// If there's an error message wrap it in some HTML
 		if ($errorMessage)	{
 			$errorMessage = "<p id='jcart-error'>$errorMessage</p>";
 		}
 
 		// Display the cart header
-		echo insertTab(1) . "$errorMessage\n";
-		echo insertTab(1) . "<form method='post' action='$checkout'>\n";
-		echo insertTab(2) . "<fieldset>\n";
-		echo insertTab(3) . "<input type='hidden' name='jcartToken' value='{$_SESSION['jcartToken']}' />\n";
-		echo insertTab(3) . "<table border='1'>\n";
-		echo insertTab(4) . "<thead>\n";
-		echo insertTab(5) . "<tr>\n";
-		echo insertTab(6) . "<th colspan='3'>\n";
-		echo insertTab(7) . "<strong id='jcart-title'>{$config['text']['cartTitle']}</strong> ($this->itemCount $itemsText)\n";
-		echo insertTab(6) . "</th>\n";
-		echo insertTab(5) . "</tr>". "\n";
-		echo insertTab(4) . "</thead>\n";
+		echo $this->insert_tabs(1) . "$errorMessage\n";
+		echo $this->insert_tabs(1) . "<form method='post' action='$checkout'>\n";
+		echo $this->insert_tabs(2) . "<fieldset>\n";
+		echo $this->insert_tabs(3) . "<input type='hidden' name='jcartToken' value='{$_SESSION['jcartToken']}' />\n";
+		echo $this->insert_tabs(3) . "<table border='1'>\n";
+		echo $this->insert_tabs(4) . "<thead>\n";
+		echo $this->insert_tabs(5) . "<tr>\n";
+		echo $this->insert_tabs(6) . "<th colspan='3'>\n";
+		echo $this->insert_tabs(7) . "<strong id='jcart-title'>{$config['text']['cartTitle']}</strong> ($this->itemCount $itemsText)\n";
+		echo $this->insert_tabs(6) . "</th>\n";
+		echo $this->insert_tabs(5) . "</tr>". "\n";
+		echo $this->insert_tabs(4) . "</thead>\n";
 		// Display the cart footer
-		echo insertTab(4) . "<tfoot>\n";
-		echo insertTab(5) . "<tr>\n";
-		echo insertTab(6) . "<th colspan='3'>\n";
+		echo $this->insert_tabs(4) . "<tfoot>\n";
+		echo $this->insert_tabs(5) . "<tr>\n";
+		echo $this->insert_tabs(6) . "<th colspan='3'>\n";
 
 		// If this is the checkout hide the cart checkout button
     // Agent725 hack: always hide button
@@ -454,73 +459,73 @@ class Jcart {
 				$inputType = "image";
 				$src = " src='{$config['button']['checkout']}' alt='{$config['text']['checkout']}' title='' ";
 			}
-			echo insertTab(7) . "<input type='$inputType' ".(isset($src)?$src:'')." id='jcart-checkout' name='jcartCheckout' class='btn btn-primary jcart-button' value='{$config['text']['checkout']}' />\n";
+			echo $this->insert_tabs(7) . "<input type='$inputType' ".(isset($src)?$src:'')." id='jcart-checkout' name='jcartCheckout' class='btn btn-primary jcart-button' value='{$config['text']['checkout']}' />\n";
 		}
     */
 
-		echo insertTab(7) . "<span id='jcart-subtotal'>".$config['text']['subtotal'].": <strong>$currencySymbol" . number_format($this->subtotal, $priceFormat['decimals'], $priceFormat['dec_point'], $priceFormat['thousands_sep']) . "</strong></span>\n";
-		echo insertTab(6) . "</th>\n";
-		echo insertTab(5) . "</tr>\n";
-		echo insertTab(4) . "</tfoot>\n";
-		echo insertTab(4) . "<tbody>\n";
+		echo $this->insert_tabs(7) . "<span id='jcart-subtotal'>".$config['text']['subtotal'].": <strong>$currencySymbol" . number_format($this->subtotal, $priceFormat['decimals'], $priceFormat['dec_point'], $priceFormat['thousands_sep']) . "</strong></span>\n";
+		echo $this->insert_tabs(6) . "</th>\n";
+		echo $this->insert_tabs(5) . "</tr>\n";
+		echo $this->insert_tabs(4) . "</tfoot>\n";
+		echo $this->insert_tabs(4) . "<tbody>\n";
 
 		// If any items in the cart
 		if($this->itemCount > 0) {
 
 			// Display line items
 			foreach($this->get_contents() as $item)	{
-				echo insertTab(5) . "<tr>\n";
-				echo insertTab(6) . "<td class='jcart-item-qty'>\n";
-				echo insertTab(7) . "<input name='jcartItemId[]' type='hidden' value='{$item['id']}' />\n";
-				echo insertTab(7) . "<input id='jcartItemQty-{$item['id']}' name='jcartItemQty[]' size='2' type='text' value='{$item['qty']}' />\n";
-				echo insertTab(6) . "</td>\n";
-				echo insertTab(6) . "<td class='jcart-item-name'>\n";
+				echo $this->insert_tabs(5) . "<tr>\n";
+				echo $this->insert_tabs(6) . "<td class='jcart-item-qty'>\n";
+				echo $this->insert_tabs(7) . "<input name='jcartItemId[]' type='hidden' value='{$item['id']}' />\n";
+				echo $this->insert_tabs(7) . "<input id='jcartItemQty-{$item['id']}' name='jcartItemQty[]' size='2' type='text' value='{$item['qty']}' />\n";
+				echo $this->insert_tabs(6) . "</td>\n";
+				echo $this->insert_tabs(6) . "<td class='jcart-item-name'>\n";
 
 				if ($item['url']) {
-					echo insertTab(7) . "<a href='{$item['url']}'>{$item['name']}</a>\n";
+					echo $this->insert_tabs(7) . "<a href='{$item['url']}'>{$item['name']}</a>\n";
 				}
 				else {
-					echo insertTab(7) . $item['name'] . "\n";
+					echo $this->insert_tabs(7) . $item['name'] . "\n";
 				}
-				echo insertTab(7) . "<input name='jcartItemName[]' type='hidden' value='{$item['name']}' />\n";
-				echo insertTab(6) . "</td>\n";
-				echo insertTab(6) . "<td class='jcart-item-price'>\n";
-				echo insertTab(7) . "<span>$currencySymbol" . number_format($item['subtotal'], $priceFormat['decimals'], $priceFormat['dec_point'], $priceFormat['thousands_sep']) . "</span><input name='jcartItemPrice[]' type='hidden' value='{$item['price']}' />\n";
-				echo insertTab(7) . "<a class='jcart-remove' href='?jcartRemove={$item['id']}'>{$config['text']['removeLink']}</a>\n";
-				echo insertTab(6) . "</td>\n";
-				echo insertTab(5) . "</tr>\n";
+				echo $this->insert_tabs(7) . "<input name='jcartItemName[]' type='hidden' value='{$item['name']}' />\n";
+				echo $this->insert_tabs(6) . "</td>\n";
+				echo $this->insert_tabs(6) . "<td class='jcart-item-price'>\n";
+				echo $this->insert_tabs(7) . "<span>$currencySymbol" . number_format($item['subtotal'], $priceFormat['decimals'], $priceFormat['dec_point'], $priceFormat['thousands_sep']) . "</span><input name='jcartItemPrice[]' type='hidden' value='{$item['price']}' />\n";
+				echo $this->insert_tabs(7) . "<a class='jcart-remove' href='?jcartRemove={$item['id']}'>{$config['text']['removeLink']}</a>\n";
+				echo $this->insert_tabs(6) . "</td>\n";
+				echo $this->insert_tabs(5) . "</tr>\n";
 			}
 		}
 
 		// The cart is empty
 		else {
-			echo insertTab(5) . "<tr><td id='jcart-empty' colspan='3'>{$config['text']['emptyMessage']}</td></tr>\n";
+			echo $this->insert_tabs(5) . "<tr><td id='jcart-empty' colspan='3'>{$config['text']['emptyMessage']}</td></tr>\n";
 		}
-		echo insertTab(4) . "</tbody>\n";
-		echo insertTab(3) . "</table>\n\n";
+		echo $this->insert_tabs(4) . "</tbody>\n";
+		echo $this->insert_tabs(3) . "</table>\n\n";
 
     // Agent725 hack: hide buttons
     /*
-		echo insertTab(3) . "<div id='jcart-buttons'>\n";
+		echo $this->insert_tabs(3) . "<div id='jcart-buttons'>\n";
 
 		if ($config['button']['update']) {
 			$inputType = "image";
 			$src = " src='{$config['button']['update']}' alt='{$config['text']['update']}' title='' ";
 		}
 
-		echo insertTab(4) . "<input type='$inputType' $src name='jcartUpdateCart' value='{$config['text']['update']}' class='btn btn-default jcart-button' />\n";
+		echo $this->insert_tabs(4) . "<input type='$inputType' $src name='jcartUpdateCart' value='{$config['text']['update']}' class='btn btn-default jcart-button' />\n";
 
 		if ($config['button']['empty']) {
 			$inputType = "image";
 			$src = " src='{$config['button']['empty']}' alt='{$config['text']['emptyButton']}' title='' ";
 		}
-		echo insertTab(4) . "<input type='$inputType' $src name='jcartEmpty' value='{$config['text']['emptyButton']}' class='btn btn-default jcart-button' />\n";
-		echo insertTab(3) . "</div>\n";
+		echo $this->insert_tabs(4) . "<input type='$inputType' $src name='jcartEmpty' value='{$config['text']['emptyButton']}' class='btn btn-default jcart-button' />\n";
+		echo $this->insert_tabs(3) . "</div>\n";
     */
     
-		echo insertTab(2) . "</fieldset>\n";
-		echo insertTab(1) . "</form>\n\n";
-		echo insertTab(1) . "<div id='jcart-tooltip'></div>\n";
+		echo $this->insert_tabs(2) . "</fieldset>\n";
+		echo $this->insert_tabs(1) . "</form>\n\n";
+		echo $this->insert_tabs(1) . "<div id='jcart-tooltip'></div>\n";
 	}
 }
 

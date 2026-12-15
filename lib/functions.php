@@ -5,6 +5,11 @@ use Snipworks\Smtp\Email;
 // injection of product-related functions
 class functions {
 
+  // filter for directory entries (skip dot-dirs and README)
+  function is_dir_entry($entry) {
+    return !in_array($entry, array('.', '..','README.md'));
+  }
+
   //
   //  PRODUCT AND VENDOR MANAGEMENT FUNCTIONS
   //
@@ -48,7 +53,7 @@ class functions {
 
   // update array or merge keys
   function update_array($array,$update) {
-    if(is_array($update) && is_array($update)) {
+    if(is_array($update)) {
       foreach($update as $key => $value) {
         $array[$key]=$value;
       }
@@ -73,7 +78,7 @@ class functions {
   // create array of differences between original and updated array
   function diff_array($array,$update) {
     $result = array();
-    if(is_array($update) && is_array($update)) {
+    if(is_array($update)) {
       foreach($update as $key => $value) {
         if($array[$key]!==$value) {
           $result[$key]=$value;
@@ -177,7 +182,7 @@ class functions {
     if(file_exists($directory)) {
       $subhandle = opendir($directory);
       $array = array();
-      while ($file = readdir($subhandle)) if (!in_array($file, array('.', '..','README.md'))) {
+      while ($file = readdir($subhandle)) if ($this->is_dir_entry($file)) {
         $date = substr($file,0,-4);
         $count = substr_count(file_get_contents($directory.$file),"\n"); // count amount of IP entries in file
         $array[$date] = $count;
@@ -195,7 +200,7 @@ class functions {
     if(file_exists($directory)) {
       $subhandle = opendir($directory);
       $array = array();
-      while ($file = readdir($subhandle)) if (!in_array($file, array('.', '..','README.md'))) {
+      while ($file = readdir($subhandle)) if ($this->is_dir_entry($file)) {
         $date = substr($file,0,-4);
         $count = file_get_contents($directory.$file); // get total sales count per date
         $array[$date] = $count;
@@ -211,7 +216,7 @@ class functions {
   function chart_stat_mostsold($directory) {
     $handle = opendir($directory);
     $array = array();
-    while ($file = readdir($handle)) if (!in_array($file, array('.', '..','README.md'))) {
+    while ($file = readdir($handle)) if ($this->is_dir_entry($file)) {
       $product = $this->get_product($directory,$file);
       $array[ substr($product[$file]['name'],0,16).(strlen($product[$file]['name'])>16?'...':'') ] = $product[$file]['sales'];
       arsort($array);
@@ -232,7 +237,7 @@ class functions {
     $array = array();
     if(file_exists($directory)) {
       $subhandle = opendir($directory);
-      while ($file = readdir($subhandle)) if (!in_array($file, array('.', '..','README.md'))) {
+      while ($file = readdir($subhandle)) if ($this->is_dir_entry($file)) {
         $date = substr($file,0,-4);
         $entries = file($directory.$file,FILE_SKIP_EMPTY_LINES); // get entries
         foreach($entries as $entry) {
@@ -258,14 +263,28 @@ class functions {
     return $chart;
   }
 
+  // read a product's stock amount from disk (0 if absent)
+  function get_stock_amount($directory,$id) {
+    if(file_exists($directory.$id.'/stock.asc')) {
+      return file_get_contents($directory.$id.'/stock.asc');
+    } else {
+      return 0;
+    }
+  }
+
+  // read a product's sales amount from disk (0 if absent)
+  function get_sales_amount($directory,$id) {
+    if(file_exists($directory.$id.'/sales.asc')) {
+      return file_get_contents($directory.$id.'/sales.asc');
+    } else {
+      return 0;
+    }
+  }
+
   // get product stock from disk
   function get_stock($directory,$id) {
     $array = FALSE;
-    if(file_exists($directory.$id.'/stock.asc')) {
-      $array[$id]['stock'] = file_get_contents($directory.$id.'/stock.asc');
-    } else {
-      $array[$id]['stock'] = 0;
-    }
+    $array[$id]['stock'] = $this->get_stock_amount($directory,$id);
     /* DEPRECATED
     if(file_exists($directory.$id.'/sales.asc')) {
       $array[$id]['sales'] = file_get_contents($directory.$id.'/sales.asc');
@@ -302,6 +321,17 @@ class functions {
     $this->put_json($directory.$vendorid.'/'.$orderid.'.json',$array);
   }
 
+  // normalize a settlement item: fill defaults, compute profit, strip orderid
+  function normalize_settlement_item($item) {
+    if(!isset($item['subtotal'])) { $item['subtotal']=0; }
+    if(!isset($item['modifiers'])) { $item['modifiers']=0; }
+    if(!isset($item['transport'])) { $item['transport']=0; }
+    if(!isset($item['margin'])) { $item['margin']=0; }
+    if($item['type']!='x') $item['profit'] = $item['settlement']-($item['subtotal']-$item['modifiers']+$item['transport']);
+    $orderid = $item['orderid']; unset($item['orderid']);
+    return array($orderid, $item);
+  }
+
   function get_settlements($directory,$id=FALSE) {
     if($id) {
       $settlements = array( $id => array() );
@@ -311,32 +341,22 @@ class functions {
     // get settlements (single batch by vendorid, or all recursively)
     if($id) {
       $subhandle = opendir($directory.'/'.$id);
-      while ($file = readdir($subhandle)) if (!in_array($file, array('.', '..','README.md'))) {
+      while ($file = readdir($subhandle)) if ($this->is_dir_entry($file)) {
         $json = $this->get_json($directory.'/'.$id.'/'.$file);
         foreach($json as $vendorid => $item) {
-          if(!isset($item['subtotal'])) { $item['subtotal']=0; }
-          if(!isset($item['modifiers'])) { $item['modifiers']=0; }
-          if(!isset($item['transport'])) { $item['transport']=0; }
-          if(!isset($item['margin'])) { $item['margin']=0; }
-          if($item['type']!='x') $item['profit'] = $item['settlement']-($item['subtotal']-$item['modifiers']+$item['transport']);
-          $orderid = $item['orderid']; unset($item['orderid']);
+          list($orderid, $item) = $this->normalize_settlement_item($item);
           $settlements[$vendorid][$orderid] = $item;
         }
       }
     } else {
       $handle = opendir($directory);
-      while ($subdir = readdir($handle)) if (!in_array($subdir, array('.', '..','README.md'))) {
+      while ($subdir = readdir($handle)) if ($this->is_dir_entry($subdir)) {
         $subhandle = opendir($directory.$subdir);
-        while ($file = readdir($subhandle)) if (!in_array($file, array('.', '..','README.md'))) {
+        while ($file = readdir($subhandle)) if ($this->is_dir_entry($file)) {
           $json = $this->get_json($directory.$subdir.'/'.$file);
           foreach($json as $vendorid => $item) {
             if(isset($item['type'])) {
-              if(!isset($item['subtotal'])) { $item['subtotal']=0; }
-              if(!isset($item['modifiers'])) { $item['modifiers']=0; }
-              if(!isset($item['transport'])) { $item['transport']=0; }
-              if(!isset($item['margin'])) { $item['margin']=0; }
-              if($item['type']!='x') $item['profit'] = $item['settlement']-($item['subtotal']-$item['modifiers']+$item['transport']);
-              $orderid = $item['orderid']; unset($item['orderid']);
+              list($orderid, $item) = $this->normalize_settlement_item($item);
               $settlements[$vendorid][$orderid] = $item;
             }
           }
@@ -420,17 +440,9 @@ class functions {
       $array = $this->get_json($directory.$id.'/product.json');
     }
     // load stock amount
-    if(file_exists($directory.$id.'/stock.asc')) {
-      $array[$id]['stock'] = file_get_contents($directory.$id.'/stock.asc');
-    } else {
-      $array[$id]['stock'] = 0;
-    }
+    $array[$id]['stock'] = $this->get_stock_amount($directory,$id);
     // load sales amount
-    if(file_exists($directory.$id.'/sales.asc')) {
-      $array[$id]['sales'] = file_get_contents($directory.$id.'/sales.asc');
-    } else {
-      $array[$id]['sales'] = 0;
-    }
+    $array[$id]['sales'] = $this->get_sales_amount($directory,$id);
     return $array;
   }
 
@@ -468,7 +480,7 @@ class functions {
     }
     $products = array();
     $handle = opendir($directory);
-    while ($file = readdir($handle)) if (!in_array($file, array('.', '..','README.md'))) {
+    while ($file = readdir($handle)) if ($this->is_dir_entry($file)) {
       if(file_exists($directory.$file.'/product.json')) {
         $json = $this->get_json($directory.$file.'/product.json');
         foreach($json as $id => $product) {
@@ -494,17 +506,9 @@ class functions {
             if(isset($product['detail_image_A']) && $product['detail_image_A'] && file_exists($directory.$id.'/'.$product['detail_image_A'])) { $product['imgA']=$directory.$id.'/'.$product['detail_image_A']; } else { $product['imgA']=FALSE; }
             if(isset($product['detail_image_B']) && $product['detail_image_B'] && file_exists($directory.$id.'/'.$product['detail_image_B'])) { $product['imgB']=$directory.$id.'/'.$product['detail_image_B']; } else { $product['imgB']=FALSE; }
             // load stock amount
-            if(file_exists($directory.$id.'/stock.asc')) {
-              $product['stock'] = file_get_contents($directory.$id.'/stock.asc');
-            } else {
-              $product['stock'] = 0;
-            }
+            $product['stock'] = $this->get_stock_amount($directory,$id);
             // load sales amount
-            if(file_exists($directory.$id.'/sales.asc')) {
-              $product['sales'] = file_get_contents($directory.$id.'/sales.asc');
-            } else {
-              $product['sales'] = 0;
-            }
+            $product['sales'] = $this->get_sales_amount($directory,$id);
             // add product to array
             $products[$id] = $product;
           }
@@ -534,7 +538,7 @@ class functions {
     // get vendors
     $handle = opendir($directory);
     $vendors = array();
-    while ($file = readdir($handle)) if (!in_array($file, array('.', '..','README.md'))) {
+    while ($file = readdir($handle)) if ($this->is_dir_entry($file)) {
       $json = $this->get_json($directory.$file.'/vendor.json');
       foreach($json as $id => $vendor) $vendors[$id] = $vendor;
     }
@@ -547,7 +551,7 @@ class functions {
     // get vendors
     $handle = opendir($directory);
     $users = array();
-    while ($file = readdir($handle)) if (!in_array($file, array('.', '..','README.md'))) {
+    while ($file = readdir($handle)) if ($this->is_dir_entry($file)) {
       $json = $this->get_json($directory.$file.'/user.json');
       foreach($json as $id => $user) $users[$id] = $user;
     }
@@ -559,7 +563,7 @@ class functions {
     // make a list of usable gateways
     $handle = opendir($directory);
     $gateways = array();
-    while ($file = readdir($handle)) if (!in_array($file, array('.', '..','README.md'))) {
+    while ($file = readdir($handle)) if ($this->is_dir_entry($file)) {
       if(file_exists($directory.$file.'/gateway.json')) {
         $json = $this->get_json($directory.$file.'/gateway.json');
         $gateways[$file]['gateway'] = $json['gateway'];
@@ -610,7 +614,7 @@ class functions {
     $orders = array();
     // make a list of pending and filled orders
     $handle = opendir($directory);
-    while ($file = readdir($handle)) if (!in_array($file, array('.', '..','README.md'))) {
+    while ($file = readdir($handle)) if ($this->is_dir_entry($file)) {
       if(file_exists($directory.$file)) {
         $json = $this->get_json($directory.$file);
         foreach($json as $id => $order) $orders[$id] = $order;
@@ -987,7 +991,7 @@ class functions {
         $mail->setProtocol(Email::TLS);
         $mail->setLogin($reporting['smtp_user'], $reporting['smtp_pass']);
         $target = array();
-        $msgcounter = 0;
+        $msgCounter = 0;
         foreach($users as $key => $user) {
           if(isset($user['e-mail']) && $user['e-mail'] && isset($user['receive_notifications']) && $user['receive_notifications']) {
             // DEPRECATED: $target[] = $user['e-mail'];
@@ -1081,7 +1085,6 @@ class functions {
     if (isset($array['tmp'])) { $tmp=$array['tmp']; unset($array['tmp']); } // unset temporary data storage properties
     $txout = $this->net_encode(json_encode($array),$key.'p4dd%ng#r(jNda3l');
     return $txout;
-    $array['tmp'] = $tmp; // restore temporary data storage properties
   }
 
   function rx($string,$key = '#') {

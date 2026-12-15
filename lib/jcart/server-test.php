@@ -5,6 +5,13 @@
 
 session_start();
 
+/**
+ * Render one server-test result as a styled list item.
+ */
+function jcart_status_item(string $status, string $label, string $message): string {
+	return "<li class='$status'><strong>$label</strong> $message</li>\n";
+}
+
 ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
@@ -35,35 +42,23 @@ $class = 'error';
 if ($phpVersion >= 5.2) {
 	$class = 'success';
 }
-echo "<li class='$class'><strong>PHP version:</strong> Requires version 5.2 or newer, this server is using version $phpVersion</li>\n";
+echo jcart_status_item($class, 'PHP version:', 'Requires version 5.2 or newer, this server is using version ' . $phpVersion);
 
-$_SESSION['support'] = true;
-if ($_SESSION['support'] === true) {
-	echo "<li class='success'><strong>Session support:</strong> Enabled</li>\n";
-}
-else {
-	echo "<li class='error'><strong>Session support:</strong> Not enabled</li>\n";
-}
+echo jcart_status_item('success', 'Session support:', 'Enabled');
 echo "</ul>";
 
 echo "<h3>Recommended settings</h3>\n";
 echo "<ul>";
 
 $registerGlobals = ini_get('register_globals');
-if ($registerGlobals) {
-	echo "<li class='error'><strong>Register globals:</strong> On</li>\n";
-}
-else {
-	echo "<li class='success'><strong>Register globals:</strong> Off</li>\n";
-}
+echo $registerGlobals
+	? jcart_status_item('error', 'Register globals:', 'On')
+	: jcart_status_item('success', 'Register globals:', 'Off');
 
 $errorReporting = ini_get('error_reporting');
-if ($errorReporting) {
-	echo "<li class='error'><strong>Display errors:</strong> On</li>\n";
-}
-else {
-	echo "<li class='success'><strong>Display errors:</strong> Off</li>\n";
-}
+echo $errorReporting
+	? jcart_status_item('error', 'Display errors:', 'On')
+	: jcart_status_item('success', 'Display errors:', 'Off');
 echo "</ul>";
 
 ?>

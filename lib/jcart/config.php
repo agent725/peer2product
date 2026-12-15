@@ -11,7 +11,7 @@
 error_reporting(E_ALL & ~E_NOTICE);
 
 // Path to your jcart files
-$config['jcartPath']              = dirname($_SERVER['PHP_SELF']);  // DEPRECATED: $config['jcartPath']                = realpath(dirname(__FILE__));
+$config['jcartPath']              = dirname($_SERVER['PHP_SELF']);
 
 global $SET,$DEF,$STR;
 
@@ -39,7 +39,7 @@ $config['csrfToken']              = false;
 
 // Override default cart text
 if (!isset($config['text'])) {
-  $config['text'] = array();;
+  $config['text'] = array();
   $config['text']['cartTitle']      = $STR['Shopping_cart'];    // Shopping Cart
   $config['text']['singleItem']     = $STR['item'];    // Item
   $config['text']['multipleItems']  = $STR['items'];    // Items
@@ -76,23 +76,9 @@ $config['decimalPlaces']          = 8;
 $config['priceFormat']            = array('decimals' => 2, 'dec_point' => '.', 'thousands_sep' => ',');
 
 // Use default values for any settings that have been left empty
-/*
-if (!isset($config['currencyCode']) || !$config['currencyCode']) $config['currencyCode']                     = 'EUR';
-if (!isset($config['text']['cartTitle']) || !$config['text']['cartTitle']) $config['text']['cartTitle']           = 'Shopping cart';
-if (!isset($config['text']['singleItem']) || !$config['text']['singleItem']) $config['text']['singleItem']         = 'item';
-if (!isset($config['text']['multipleItems']) || !$config['text']['multipleItems']) $config['text']['multipleItems']   = 'items';
-if (!isset($config['text']['subtotal']) || !$config['text']['subtotal']) $config['text']['subtotal']             = 'Subtotal';
-if (!isset($config['text']['update']) || !$config['text']['update']) $config['text']['update']                 = 'update';
-if (!isset($config['text']['checkout']) || !$config['text']['checkout']) $config['text']['checkout']             = 'checkout';
-if (!isset($config['text']['removeLink']) || !$config['text']['removeLink']) $config['text']['removeLink']         = 'remove';
-if (!isset($config['text']['emptyButton']) || !$config['text']['emptyButton']) $config['text']['emptyButton']       = 'empty';
-if (!isset($config['text']['emptyMessage']) || !$config['text']['emptyMessage']) $config['text']['emptyMessage']     = 'Your cart is empty!';
-if (!isset($config['text']['itemAdded']) || !$config['text']['itemAdded']) $config['text']['itemAdded']           = 'Item added!';
-if (!isset($config['text']['priceError']) || !$config['text']['priceError']) $config['text']['priceError']         = 'Invalid price format!';
-if (!isset($config['text']['quantityError']) || !$config['text']['quantityError']) $config['text']['quantityError']   = 'Item quantities must be whole numbers!';
-*/
+// (Fallback defaults removed: values are set explicitly above.)
 
-if ($_GET['ajax'] == 'true') {
+if ($_GET['ajax'] === 'true') {
   header('Content-type: application/json; charset=utf-8');
   echo json_encode($config);
 }

@@ -5,6 +5,13 @@ $TESTMODE = FALSE;
 $DEBUG = FALSE;
 error_reporting($DEBUG || $TESTMODE ? E_ERROR | E_WARNING | E_PARSE : 0);
 
+// Order sequence / status constants.
+// The order sequence tracks the payment lifecycle: 0 = pre-payment, 3 = post-payment.
+define('SEQ_PRE_PAYMENT', 0);
+define('SEQ_POST_PAYMENT', 3);
+// Order status at or above this value means the order has been paid.
+define('ORDER_PAID_THRESHOLD', 99);
+
 // track order through $_POST['x'] array
 try {
   // normal step sequence
@@ -100,33 +107,68 @@ function paymentnav($tx,$next = FALSE,$back = FALSE,$enabledA = TRUE,$enabledB =
           </div>';
 }
 
+// persist the in-progress order to <orderid>.pending
+function save_pending_order($array) {
+  global $SET, $output;
+  $array['time'] = time(); // add time of order creation
+  $orderid = $array['ordernumber'];
+  $output[$orderid] = $array;
+  unset($output[$orderid]['ordernumber']);
+  file_put_contents($SET['data/'].$SET['ordr/'].$orderid.'.pending', json_encode($output));
+}
+
+// persist the validated order to <orderid>.json (drops ordernumber)
+function save_json_order($array) {
+  global $SET, $output;
+  $array['time'] = time(); // add time of order creation
+  $orderid = $array['ordernumber'];
+  $output[$orderid] = $array;
+  unset($output[$orderid]['ordernumber']);
+  file_put_contents($SET['data/'].$SET['ordr/'].$orderid.'.json', json_encode($output));
+}
+
+// finalize a paid order to <orderid>.json and remove the pending copy
+function finalize_json_order($array) {
+  global $SET, $output;
+  $orderid = $array['ordernumber'];
+  unset($output[$orderid]['ordernumber']);
+  $filenameNoExt = $SET['data/'].$SET['ordr/'].$orderid;
+  if (file_exists($filenameNoExt.'.json') || file_exists($filenameNoExt.'.pending')) {
+    $array['time'] = time(); // add time of order creation
+    $output[$orderid] = $array;
+    file_put_contents($filenameNoExt.'.json', json_encode($output));
+    unlink($SET['data/'].$SET['ordr/'].$orderid.'.pending');
+  }
+}
+
+// capture the shared address fields from the request (country resolution stays per-case)
+function capture_address_from_post(&$array) {
+  $array['firstname']  =$_POST['firstname'];
+  $array['preposition']=$_POST['preposition'];
+  $array['lastname']  =$_POST['lastname'];
+  $array['company']   =$_POST['company'];
+  $array['taxnumber'] =$_POST['taxnumber'];
+  $array['streetname']=$_POST['streetname'];
+  $array['housenumber']=$_POST['housenumber'];
+  $array['zipcode']   =$_POST['zipcode'];
+  $array['city']      =$_POST['city'];
+  $array['telephone'] =$_POST['telephone'];
+  $array['email']     =$_POST['email'];
+  $array['remarks']   =$_POST['remarks'];
+  $array['notransport']=(isset($_POST['notransport'])?1:0);
+}
+
 switch($array['sequence']) {
   case -1:
     // store any user data before going back
     if(!empty($_REQUEST['back'])) {
-        $array['firstname']=$_POST['firstname'];
-        $array['preposition']=$_POST['preposition'];
-        $array['lastname']=$_POST['lastname'];
-        $array['company']=$_POST['company'];
-        $array['taxnumber']=$_POST['taxnumber'];
-        $array['streetname']=$_POST['streetname'];
-        $array['housenumber']=$_POST['housenumber'];
-        $array['zipcode']=$_POST['zipcode'];
-        $array['city']=$_POST['city'];
+        capture_address_from_post($array);
         $array['country']=$_POST['country'];
-        $array['telephone']=$_POST['telephone'];
-        $array['email']=$_POST['email'];
-        $array['remarks']=$_POST['remarks'];
-        $array['notransport']=(isset($_POST['notransport'])?1:0);
     }
     // set sequence of order to zero
-    $array['sequence']=0;
+    $array['sequence']=SEQ_PRE_PAYMENT;
     // store order in file
-    $array['time'] = time(); // add time of order creation
-    $orderid = $array['ordernumber'];
-    $output[$orderid] = $array;
-    unset($output[$orderid]['ordernumber']);
-    file_put_contents($SET['data/'].$SET['ordr/'].$orderid.'.pending',json_encode($output));
+    save_pending_order($array);
     // redirect to siteroot
     $shop->siteroot();
   break;
@@ -166,21 +208,9 @@ switch($array['sequence']) {
       $countries=$shop->get_json($SET['data/'].'countries.json');
       // get post data
       if(empty($_REQUEST['back'])) {
-        $array['firstname']=$_POST['firstname'];
-        $array['preposition']=$_POST['preposition'];
-        $array['lastname']=$_POST['lastname'];
-        $array['company']=$_POST['company'];
-        $array['taxnumber']=$_POST['taxnumber'];
-        $array['streetname']=$_POST['streetname'];
-        $array['housenumber']=$_POST['housenumber'];
-        $array['zipcode']=$_POST['zipcode'];
-        $array['city']=$_POST['city'];
+        capture_address_from_post($array);
         $array['countrycode']=$_POST['country'];
         $array['country']=$countries[$_POST['country']];
-        $array['telephone']=$_POST['telephone'];
-        $array['email']=$_POST['email'];
-        $array['remarks']=$_POST['remarks'];
-        $array['notransport']=(isset($_POST['notransport'])?1:0);
       }
       // display list of products
     ?><div class="clear"></div>
@@ -252,11 +282,7 @@ switch($array['sequence']) {
       // warn user if no transport...
       if($array['notransport']) { echo '<br /><center><b><u>You are coming by to retrieve the product!</u></b></center>'; }
       // store order in file
-      $array['time'] = time(); // add time of order creation
-      $orderid = $array['ordernumber'];
-      $output[$orderid] = $array;
-      unset($output[$orderid]['ordernumber']);
-      file_put_contents($SET['data/'].$SET['ordr/'].$orderid.'.pending',json_encode($output));
+      save_pending_order($array);
       // display destination address and gateway choice
         ?>
       </div>
@@ -307,11 +333,7 @@ switch($array['sequence']) {
   // STEP 3: SHOW THE PAYMENT FORM
   case 2:
       // store order in file
-      $array['time'] = time(); // add time of order creation
-      $orderid = $array['ordernumber'];
-      $output[$orderid] = $array;
-      unset($output[$orderid]['ordernumber']);
-      file_put_contents($SET['data/'].$SET['ordr/'].$orderid.'.json',json_encode($output));
+      save_json_order($array);
       // collect and show payment gateways...
       ?><div id="checkout-container">
           <form method="post" action="" name="orderForm" id="orderForm">
@@ -367,15 +389,11 @@ switch($array['sequence']) {
       if(!$TESTMODE) {
         $array = paymentgate($array,$shop);
       } else { $array['forwardurl'] = 'TEST'; }
-      $array['time'] = time(); // add time of order creation
       if(isset($array['forwardurl'])) {
         $forwardurl = $array['forwardurl'];
         unset($array['forwardurl']);
         // store order in file
-        $orderid = $array['ordernumber'];
-        $output[$orderid] = $array;
-        unset($output[$orderid]['ordernumber']);
-        file_put_contents($SET['data/'].$SET['ordr/'].$orderid.'.pending',json_encode($output));
+        save_pending_order($array);
         sleep(2);  // give external processes some time...
         // forward user to payment processor...
         if($TESTMODE) {
@@ -389,7 +407,7 @@ switch($array['sequence']) {
   // STEP 5: RETURN FROM PAYMENT GATEWAY
   case 4:
     // return values when good payment -> http://example.com/checkout.php?orderId=333316177X1bcc7a&orderStatusId=100&paymentSessionId=333316177
-    if (isset($array['orderstatus']) && $array['orderstatus']>=99) {
+    if (isset($array['orderstatus']) && $array['orderstatus'] >= ORDER_PAID_THRESHOLD) {
       // send e-mail to client and shopadministrators
       $users = array();
       $users = $shop->get_users($SET['data/'].$SET['user/']);
@@ -487,7 +505,7 @@ switch($array['sequence']) {
       }
     } else {
       // no correct data, show checkout error page
-      $array['sequence']=$array['sequence']-3;  // Go back to pre-payment status.
+      $array['sequence']=$array['sequence']-SEQ_POST_PAYMENT;  // Go back to pre-payment status.
       // display SAD face!
         ?>
         <div class="clear"></div>
@@ -514,19 +532,11 @@ switch($array['sequence']) {
         </form>
       </div> <?php
       // reset status to unsuccessful
-      $array['sequence']=$array['sequence']+3;  // reset status flag for writing order
+      $array['sequence']=$array['sequence']+SEQ_POST_PAYMENT;  // reset status flag for writing order
     }
     if(!$TESTMODE) {
       // store order in file
-      $orderid = $array['ordernumber'];
-      unset($output[$orderid]['ordernumber']);
-      $filenameNoExt = $SET['data/'].$SET['ordr/'].$orderid;
-      if(file_exists($filenameNoExt.'.json')||file_exists($filenameNoExt.'.pending')) {
-        $array['time'] = time(); // add time of order creation
-        $output[$orderid] = $array;
-        file_put_contents($filenameNoExt.'.json',json_encode($output));
-        unlink($SET['data/'].$SET['ordr/'].$orderid.'.pending');
-      }
+      finalize_json_order($array);
     }
   break;
   case 5:

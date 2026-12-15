@@ -305,7 +305,26 @@ class Email
      */
     public function send()
     {
-        $message = null;
+        if (!$this->connect()) {
+            return false;
+        }
+
+        $this->authenticate();
+        $this->mailFrom();
+        $this->recipients();
+        $this->assembleHeaders();
+        $message = $this->buildMessage();
+
+        return $this->deliver($message);
+    }
+
+    /**
+     * Open the socket, issue the greeting and optional STARTTLS
+     *
+     * @return bool True when the socket is open, false otherwise
+     */
+    protected function connect()
+    {
         $this->socket = fsockopen(
             $this->getServer(),
             $this->port,
@@ -327,16 +346,51 @@ class Email
             $this->logs['HELLO'][2] = $this->sendCommand('EHLO ' . $this->hostname);
         }
 
+        return true;
+    }
+
+    /**
+     * Authenticate with the SMTP server (AUTH LOGIN flow)
+     *
+     * @return void
+     */
+    protected function authenticate()
+    {
         $this->logs['AUTH'] = $this->sendCommand('AUTH LOGIN');
         $this->logs['USERNAME'] = $this->sendCommand(base64_encode($this->username));
         $this->logs['PASSWORD'] = $this->sendCommand(base64_encode($this->password));
-        $this->logs['MAIL_FROM'] = $this->sendCommand('MAIL FROM: <' . $this->from[0] . '>');
+    }
 
+    /**
+     * Issue the MAIL FROM command
+     *
+     * @return void
+     */
+    protected function mailFrom()
+    {
+        $this->logs['MAIL_FROM'] = $this->sendCommand('MAIL FROM: <' . $this->from[0] . '>');
+    }
+
+    /**
+     * Issue one RCPT TO command per recipient
+     *
+     * @return void
+     */
+    protected function recipients()
+    {
         $recipients = array_merge($this->to, $this->cc, $this->bcc);
         foreach ($recipients as $address) {
             $this->logs['RECIPIENTS'][] = $this->sendCommand('RCPT TO: <' . $address[0] . '>');
         }
+    }
 
+    /**
+     * Populate the message headers (Date, Subject, From, To, etc.)
+     *
+     * @return void
+     */
+    protected function assembleHeaders()
+    {
         $this->setHeader('Date', date('r'));
         $this->setHeader('Subject', $this->subject);
         $this->setHeader('From', $this->formatAddress($this->from));
@@ -354,9 +408,17 @@ class Email
         if (!empty($this->bcc)) {
             $this->setHeader('Bcc', $this->formatAddressList($this->bcc));
         }
+    }
 
+    /**
+     * Build the MIME message body (text/html alternative parts and attachments)
+     *
+     * @return string
+     */
+    protected function buildMessage()
+    {
+        $message = '';
         $boundary = md5(uniqid(microtime(true), true));
-        $this->setHeader('Content-Type', 'multipart/mixed; boundary="mixed-' . $boundary . '"');
 
         if (!empty($this->attachments)) {
             $this->headers['Content-Type'] = 'multipart/mixed; boundary="mixed-' . $boundary . '"';
@@ -401,6 +463,17 @@ class Email
             $message .= '--mixed-' . $boundary . '--';
         }
 
+        return $message;
+    }
+
+    /**
+     * Send the message body via DATA, then QUIT and close the connection
+     *
+     * @param string $message
+     * @return bool True when the server acks the DATA block with 250
+     */
+    protected function deliver($message)
+    {
         $headers = '';
         foreach ($this->headers as $k => $v) {
             $headers .= $k . ': ' . $v . self::CRLF;

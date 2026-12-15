@@ -13,5 +13,3 @@ include_once('jcart.php');
 
 // Process input and return updated cart HTML
 $jcart->display_cart(TRUE);
-
-?>
