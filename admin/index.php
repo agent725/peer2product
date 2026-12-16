@@ -99,11 +99,14 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $notify = FALSE;
         $orders = $FUNC->get_orders( $f3->get('DATA').$f3->get('ORDERS'),$SESSION );
         $vendors = $FUNC->get_vendors( $f3->get('DATA').$f3->get('VENDORS') );
+        // paginate the list for display
+        $pager = $FUNC->paginate($orders,$f3->get('GET.page'));
         // dump on screen :)
         $f3->set('notify',$notify);
-        $f3->set('orders',$orders);
+        $f3->set('orders',$pager['items']);
         $f3->set('vendors',$vendors);
         $f3->set('shop',$FUNC);
+        $f3->set('pager',$pager);
         $f3->set('content','orders.htm');
         echo View::instance()->render('backoffice.htm');
       }
@@ -310,9 +313,13 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
             break;
           }
         }
+        // paginate the list for display
+        $pager = $FUNC->paginate($inventory,$f3->get('GET.page'));
         // dump on screen :)
         $f3->set('notify',$notify);
-        $f3->set('inventory',$inventory);
+        $f3->set('shop',$FUNC);
+        $f3->set('inventory',$pager['items']);
+        $f3->set('pager',$pager);
         $f3->set('content','products.htm');
         echo View::instance()->render('backoffice.htm');
       }
@@ -444,8 +451,12 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
           $inventory[$id] = $post;
           $FUNC->put_json($f3->get('DATA').'categories.json',$inventory);
         }
+        // paginate the list for display
+        $pager = $FUNC->paginate($inventory,$f3->get('GET.page'));
         // dump on screen :)
-        $f3->set('inventory',$inventory);
+        $f3->set('shop',$FUNC);
+        $f3->set('inventory',$pager['items']);
+        $f3->set('pager',$pager);
         $f3->set('content','categories.htm');
         echo View::instance()->render('backoffice.htm');
       }
@@ -521,7 +532,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $json = $FUNC->get_json($f3->get('DATA').'categories.json');
         $json = $FUNC->move_element_in_array($json,$action,$id);
         $FUNC->put_json($f3->get('DATA').'categories.json',$json);
-        $f3->reroute('/categories');
+        // stay on the page the user was looking at
+        $page = (int)$f3->get('GET.page');
+        $f3->reroute('/categories'.($page>1?'?page='.$page:''));
       }
     );
   }

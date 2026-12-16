@@ -7,6 +7,7 @@
 					  </div>';
 			}
 		  ?>
+          <?=$shop->pager($pager,'products')?>
           <div class="table-responsive">
             <table class="table table-striped">
 				<thead><tr><th><a href="sort/name/products"><?=$LANG['products:th-name']?></a></th><th><a href="sort/tags/products"><?=$LANG['products:th-tags']?></a></th><th><a href="sort/sales/products"><?=$LANG['products:th-sales']?></a></th><th><a href="sort/stock/products"><?=$LANG['products:th-stock']?></a></th><th><a href="sort/time/products"><?=$LANG['products:th-time']?></a></th><th style="text-align: right;"><a href="sort/-/products"><button style="width: 20px;" type="button" class="btn btn-xs btn-default">X</button></a></tr></thead>
@@ -27,6 +28,7 @@
 				</tbody>
             </table>
           </div>
+          <?=$shop->pager($pager,'products')?>
           <script>
             function stockadd(id) {
               $("#stock-"+id).load("product/stock/"+id+"/add");

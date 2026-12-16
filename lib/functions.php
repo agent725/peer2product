@@ -153,6 +153,75 @@ class functions {
     return $sorted;
   }
 
+  // pagination: return one page of $limit entries (keys preserved) plus the data the pager needs
+  function paginate($array,$page = 1,$limit = 24) {
+    $limit = max(1,(int)$limit);
+    $total = count($array);
+    $pages = (int)ceil($total/$limit);
+    $page = min(max(1,(int)$page),max(1,$pages));
+    $offset = ($page-1)*$limit;
+    return array(
+      'items' => array_slice($array,$offset,$limit,TRUE),
+      'page' => $page,
+      'pages' => $pages,
+      'total' => $total,
+      'offset' => $offset,
+      'from' => ($total?$offset+1:0),
+      'to' => min($offset+$limit,$total),
+      'limit' => $limit
+    );
+  }
+
+  // render the pagination bar for a paginated list - empty when everything fits on one page
+  function pager($pager,$base) {
+    global $LANG;
+    if($pager['pages']<2) return '';
+    $page = $pager['page'];
+    $pages = $pager['pages'];
+    $window = 5; // maximum amount of page numbers in the sliding window
+    // center the window on the current page, but keep it inside the list
+    $half = (int)floor($window/2);
+    $start = max(1,min($page-$half,$pages-$window+1));
+    $end = min($pages,$start+$window-1);
+    $start = max(1,min($start,$end-$window+1));
+    // page numbers to show: first page, window, last page - gaps are marked as FALSE
+    $numbers = array();
+    if($start>1) {
+      $numbers[] = 1;
+      if($start>2) $numbers[] = FALSE;
+    }
+    for($n=$start;$n<=$end;$n++) $numbers[] = $n;
+    if($end<$pages) {
+      if($end<$pages-1) $numbers[] = FALSE;
+      $numbers[] = $pages;
+    }
+    // build the html
+    $html = '<div class="p2p-pager">';
+    $html .= '<p class="text-muted">'.sprintf($LANG['pager-showing'],$pager['from'],$pager['to'],$pager['total']).'</p>';
+    $html .= '<nav aria-label="'.$LANG['pager-pagination'].'"><ul class="pagination">';
+    if($page>1) {
+      $html .= '<li><a href="'.$base.'?page='.($page-1).'" rel="prev" aria-label="'.$LANG['pager-previous'].'">&laquo;</a></li>';
+    } else {
+      $html .= '<li class="disabled"><span aria-label="'.$LANG['pager-previous'].'">&laquo;</span></li>';
+    }
+    foreach($numbers as $n) {
+      if($n===FALSE) {
+        $html .= '<li class="disabled"><span aria-hidden="true">&hellip;</span></li>';
+      } elseif($n==$page) {
+        $html .= '<li class="active"><span aria-current="page" aria-label="'.sprintf($LANG['pager-page'],$n).'">'.$n.'</span></li>';
+      } else {
+        $html .= '<li><a href="'.$base.'?page='.$n.'" aria-label="'.sprintf($LANG['pager-page'],$n).'">'.$n.'</a></li>';
+      }
+    }
+    if($page<$pages) {
+      $html .= '<li><a href="'.$base.'?page='.($page+1).'" rel="next" aria-label="'.$LANG['pager-next'].'">&raquo;</a></li>';
+    } else {
+      $html .= '<li class="disabled"><span aria-label="'.$LANG['pager-next'].'">&raquo;</span></li>';
+    }
+    $html .= '</ul></nav></div>';
+    return $html;
+  }
+
   function chart_array($chartarray = array(),$starttime = '3 months ago',$dateformat = 'Y-m-d',$timestep = 86400) {
     $chart = array('labels'=>array(),'data'=>array());
     $startfrom = strtotime($starttime);

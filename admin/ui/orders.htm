@@ -1,5 +1,6 @@
           <h2 class="sub-header"><?=$LANG['orders:title']?></h2>          
           <p class="ex"><?=$LANG['orders:description']?></p>
+          <?=$shop->pager($pager,'orders')?>
           <div class="table-responsive">
             <table class="table table-striped">
               <thead><tr><th class="ex"><?=$LANG['orders:th-ordernumber']?></th><th><a href="sort/lastname/orders"><?=$LANG['orders:th-lastname']?></a></th><th class="ex"><a href="sort/firstname/orders"><?=$LANG['orders:th-firstname']?></a></th><th class="ex"><a href="sort/company/orders"><?=$LANG['orders:th-company']?></a></th><th><a href="sort/amount/orders"><?=$LANG['orders:th-amount']?></a></th><th><a href="sort/time/orders"><?=$LANG['orders:th-time']?></a></th><th><a href="sort/vendor/orders"><?=$LANG['orders:th-vendor']?></a></th><th><a href="sort/sequence/orders"><?=$LANG['orders:th-status']?></a></th><th style="text-align: right;"><a href="sort/-/orders"><button style="width: 20px;" type="button" class="btn btn-xs btn-default">X</button></a></tr></tr></thead>
@@ -27,6 +28,7 @@
               </tbody>
             </table>
           </div>
+          <?=$shop->pager($pager,'orders')?>
           <script>
             const xhttp = new XMLHttpRequest();
             xhttp.onreadystatechange = function() {

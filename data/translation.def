@@ -42,6 +42,11 @@
  "generic-unknown":"unknown",
  "generic-details":"details",
  "delete-confirm":"Are you sure you want to delete ",
+ "pager-showing":"Showing %s-%s of %s",
+ "pager-page":"Page %s",
+ "pager-previous":"Previous",
+ "pager-next":"Next",
+ "pager-pagination":"Pagination",
 
 "_Administrator:_login":"",
  "login:please-sign-in":"Please sign in",
