@@ -199,8 +199,8 @@ translation** is supplied in `translations/frontend-DUTCH.json`.
 
 ### 2.15 Paging long lists
 
-The **Products**, **Orders**, **Categories**, **Modifiers** and **Transport** lists show at
-most **24 entries per page**. When a list is short enough to fit on one page, no pager is
+The **Products**, **Orders**, **Categories**, **Modifiers**, **Transport** and **Settlements**
+lists show at most **24 entries per page**. When a list is short enough to fit on one page, no pager is
 shown at all. When it is not, a pager appears above and below the list:
 
 ```
