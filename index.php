@@ -7,7 +7,7 @@
 
   // Include a layout part from the active theme, falling back to the built-in ui/ copy.
   function include_theme_part($name) {
-    global $SET;
+    global $SET, $DEF;
     $path = $SET['data/'] . $SET['them/'] . $SET['shoptheme'] . '/' . $name;
     include (file_exists($path) ? $path : 'ui/' . $name);
   }
