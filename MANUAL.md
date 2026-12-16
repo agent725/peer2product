@@ -148,6 +148,8 @@ The shop's identity: name, logo and backdrop image, the **theme** (the shop ship
 welcome message, which category the landing page features, the texts for the About, Terms
 and Contact pages, and the **currency**.
 
+Leaving the logo or the backdrop empty falls back to the built-in default image.
+
 ### 2.8 Settings → Reporting
 
 The e-mail the shop sends around orders: the sender address, and the subject and message for
@@ -214,8 +216,8 @@ Showing 25-48 of 63
 * Reordering items (the **▲ / ▼** arrows on Categories, Modifiers and Transport) and deleting
   an item keep you on the same page — after a delete, the list simply refills from the next
   page.
-* Sorting on the Orders page applies to the whole list, not just the page you are looking at;
-  using a column heading to sort returns you to the first page.
+* Sorting on the Orders and Products pages applies to the whole list, not just the page you
+  are looking at, and sorting keeps you on the page you were on.
 * The pager texts are ordinary interface strings: translate them under
   **Settings → Translate** (they are listed as *pager* strings; the Dutch translation is
   included).
