@@ -10,7 +10,8 @@
           <?=$shop->pager($pager,'products')?>
           <div class="table-responsive">
             <table class="table table-striped">
-				<thead><tr><th><a href="sort/name/products"><?=$LANG['products:th-name']?></a></th><th><a href="sort/tags/products"><?=$LANG['products:th-tags']?></a></th><th><a href="sort/sales/products"><?=$LANG['products:th-sales']?></a></th><th><a href="sort/stock/products"><?=$LANG['products:th-stock']?></a></th><th><a href="sort/time/products"><?=$LANG['products:th-time']?></a></th><th style="text-align: right;"><a href="sort/-/products"><button style="width: 20px;" type="button" class="btn btn-xs btn-default">X</button></a></tr></thead>
+				<?php $sortq = $pager['pages']>1 ? '?page='.$pager['page'] : ''; ?>
+				<thead><tr><th><a href="sort/name/products<?=$sortq?>"><?=$LANG['products:th-name']?></a></th><th><a href="sort/tags/products<?=$sortq?>"><?=$LANG['products:th-tags']?></a></th><th><a href="sort/sales/products<?=$sortq?>"><?=$LANG['products:th-sales']?></a></th><th><a href="sort/stock/products<?=$sortq?>"><?=$LANG['products:th-stock']?></a></th><th><a href="sort/time/products<?=$sortq?>"><?=$LANG['products:th-time']?></a></th><th style="text-align: right;"><a href="sort/-/products<?=$sortq?>"><button style="width: 20px;" type="button" class="btn btn-xs btn-default">X</button></a></tr></thead>
 				<tbody>
 				<?php foreach($inventory as $key => $val):?>
 					<tr>

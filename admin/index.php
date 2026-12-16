@@ -85,7 +85,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         unset($SESSION['sort_asc']);
       }
       $f3->set('SESSION',$SESSION);
-      $f3->reroute('/'.$reroute);
+      // stay on the page the user was looking at
+      $page = (int)$f3->get('GET.page');
+      $f3->reroute('/'.$reroute.($page>1?'?page='.$page:''));
     }
   );
 
