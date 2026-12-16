@@ -1032,8 +1032,12 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
           $inventory[$id] = $item[$id];
           $FUNC->put_json($f3->get('DATA').'modifiersmath.json',$inventory);
         }
+        // paginate the list for display
+        $pager = $FUNC->paginate($inventory,$f3->get('GET.page'));
         // dump on screen :)
-        $f3->set('inventory',$inventory);
+        $f3->set('shop',$FUNC);
+        $f3->set('inventory',$pager['items']);
+        $f3->set('pager',$pager);
         $f3->set('content','settings-modifiers.htm');
         echo View::instance()->render('backoffice.htm');
       }
@@ -1098,7 +1102,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $json = $FUNC->get_json($f3->get('DATA').'modifiersmath.json');
         unset($json[$id]);
         $FUNC->put_json($f3->get('DATA').'modifiersmath.json',$json);
-        $f3->reroute('/settings/modifiers');
+        // stay on the page the user was looking at
+        $page = (int)$f3->get('GET.page');
+        $f3->reroute('/settings/modifiers'.($page>1?'?page='.$page:''));
       }
     );
 
@@ -1111,7 +1117,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $json = $FUNC->get_json($f3->get('DATA').'modifiersmath.json');
         $json = $FUNC->move_element_in_array($json,$action,$id);
         $FUNC->put_json($f3->get('DATA').'modifiersmath.json',$json);
-        $f3->reroute('/settings/modifiers');
+        // stay on the page the user was looking at
+        $page = (int)$f3->get('GET.page');
+        $f3->reroute('/settings/modifiers'.($page>1?'?page='.$page:''));
       }
     );
 
@@ -1133,8 +1141,12 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
           $inventory[$id] = $item[$id];
           $FUNC->put_json($f3->get('DATA').'transportmath.json',$inventory);
         }
+        // paginate the list for display
+        $pager = $FUNC->paginate($inventory,$f3->get('GET.page'));
         // dump on screen :)
-        $f3->set('inventory',$inventory);
+        $f3->set('shop',$FUNC);
+        $f3->set('inventory',$pager['items']);
+        $f3->set('pager',$pager);
         $f3->set('content','settings-transport.htm');
         echo View::instance()->render('backoffice.htm');
       }
@@ -1200,7 +1212,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $json = $FUNC->get_json($f3->get('DATA').'transportmath.json');
         unset($json[$id]);
         $FUNC->put_json($f3->get('DATA').'transportmath.json',$json);
-        $f3->reroute('/settings/transport');
+        // stay on the page the user was looking at
+        $page = (int)$f3->get('GET.page');
+        $f3->reroute('/settings/transport'.($page>1?'?page='.$page:''));
       }
     );
 
@@ -1212,7 +1226,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $json = $FUNC->get_json($f3->get('DATA').'transportmath.json');
         $json = $FUNC->move_element_in_array($json,$action,$id);
         $FUNC->put_json($f3->get('DATA').'transportmath.json',$json);
-        $f3->reroute('/settings/transport');
+        // stay on the page the user was looking at
+        $page = (int)$f3->get('GET.page');
+        $f3->reroute('/settings/transport'.($page>1?'?page='.$page:''));
       }
     );
 
