@@ -73,8 +73,7 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
     }
   );
 
-  $f3->route('GET /sort/@key/@page',
-    function($f3,$params) {
+  $sort_handler = function($f3,$params) {
       global $SESSION,$FUNC;
       $reroute = $params['page'];
       // DEBUG: echo $reroute;
@@ -87,9 +86,10 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
       $f3->set('SESSION',$SESSION);
       // stay on the page the user was looking at
       $page = (int)$f3->get('GET.page');
-      $f3->reroute('/'.$reroute.($page>1?'?page='.$page:''));
-    }
-  );
+      $f3->reroute('/'.$reroute.(isset($params['id']) ? '/'.$params['id'] : '').($page>1?'?page='.$page:''));
+    };
+  $f3->route('GET /sort/@key/@page', $sort_handler);
+  $f3->route('GET /sort/@key/@page/@id', $sort_handler);
 
   if($AUTH['Orders']>=$SESSION['authrole']) {
     $f3->route('GET|POST /orders',
@@ -778,10 +778,15 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
           $inventory = $FUNC->calc_settlements_totals($vendorid,$settlement,$inventory,$SESSION);
           $entries++;
         }
+        // paginate the list for display (the summary above uses the full list)
+        $pager = $FUNC->paginate($inventory,$f3->get('GET.page'));
         // dump on screen :)
         $f3->set('entries',$entries);
         $f3->set('vendors',$vendors);
         $f3->set('inventory',$inventory);
+        $f3->set('shop',$FUNC);
+        $f3->set('paged',$pager['items']);
+        $f3->set('pager',$pager);
         $f3->set('content','settlements.htm');
         echo View::instance()->render('backoffice.htm');
       }
@@ -836,10 +841,15 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         // calculate total balance
         $totals = $FUNC->calc_settlements_totals($id,$inventory[$id]);
         $vendors = $FUNC->get_vendors( $f3->get('DATA').$f3->get('VENDORS') );
+        // paginate the list for display (the summary above uses the full list)
+        $pager = $FUNC->paginate($inventory[$id],$f3->get('GET.page'));
         $f3->set('id',$id);
         $f3->set('vendors',$vendors);
         $f3->set('totals',$totals);
         $f3->set('inventory',$inventory);
+        $f3->set('shop',$FUNC);
+        $f3->set('paged',$pager['items']);
+        $f3->set('pager',$pager);
         $f3->set('content','settlements-details.htm');
         echo View::instance()->render('backoffice.htm');
       }
@@ -883,7 +893,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $orderid = $params['orderid'];
         $directory = $f3->get('DATA').$f3->get('SETTLEMENTS').$vendorid;
         unlink($directory.'/'.$orderid.'.json');
-        $f3->reroute('/settlements'.($vendorid?'/'.$vendorid:''));
+        // stay on the page the user was looking at
+        $page = (int)$f3->get('GET.page');
+        $f3->reroute('/settlements'.($vendorid?'/'.$vendorid:'').($page>1?'?page='.$page:''));
       }
     );
   }

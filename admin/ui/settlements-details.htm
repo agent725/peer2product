@@ -22,11 +22,13 @@
 			  <div><div style="<?=$barstyle.($maxpercent-$percent)?>%; border-radius: 8px 0px 0px 8px; background-color: red;">debit <?=number_format(0-$debit , 2, '.', '')?></div><div style="<?=$barstyle.$percent?>%; border-radius: 0px 8px 8px 0px; background-color: green;">credit <?=number_format($credit , 2, '.', '')?></div></div>
 			  <br>
 		  </div>          
+          <?=$shop->pager($pager,'settlements/'.$id)?>
           <div class="table-responsive">
             <table class="table table-striped">
-				<thead><tr><th><?=$LANG['settlements-details:th-orderid']?></th><th><a href="sort/type/settlements/<?=$id?>"><?=$LANG['settlements-details:th-type']?></a></th><th><a href="sort/description/settlements/<?=$id?>"><?=$LANG['settlements-details:th-description']?></a></th><th class="ex"><a href="sort/subtotal/settlements/<?=$id?>"><?=$LANG['settlements-details:th-subtotal']?></a></th><th class="ex"><a href="sort/modifiers/settlements/<?=$id?>"><?=$LANG['settlements-details:th-modifiers']?></a></th><th class="ex"><a href="sort/transport/settlements/<?=$id?>"><?=$LANG['settlements-details:th-transport']?></a></th><th class="ex"><a href="sort/margin/settlements/<?=$id?>"><?=$LANG['settlements-details:th-margin']?></a></th><th><a href="sort/profit/settlements/<?=$id?>"><?=$LANG['settlements-details:th-profit']?></a></th><th><a href="sort/settlement/settlements/<?=$id?>"><?=$LANG['settlements-details:th-amount']?></a></th><th><a href="sort/time/settlements/<?=$id?>"><?=$LANG['settlements-details:th-time']?></a></th><th style="text-align: right;"><a href="sort/-/settlements/<?=$id?>"><button style="width: 20px;" type="button" class="btn btn-xs btn-default">X</button></a></th></tr></thead>
+				<?php $pageq = $pager['pages']>1 ? '?page='.$pager['page'] : ''; ?>
+				<thead><tr><th><?=$LANG['settlements-details:th-orderid']?></th><th><a href="sort/type/settlements/<?=$id?><?=$pageq?>"><?=$LANG['settlements-details:th-type']?></a></th><th><a href="sort/description/settlements/<?=$id?><?=$pageq?>"><?=$LANG['settlements-details:th-description']?></a></th><th class="ex"><a href="sort/subtotal/settlements/<?=$id?><?=$pageq?>"><?=$LANG['settlements-details:th-subtotal']?></a></th><th class="ex"><a href="sort/modifiers/settlements/<?=$id?><?=$pageq?>"><?=$LANG['settlements-details:th-modifiers']?></a></th><th class="ex"><a href="sort/transport/settlements/<?=$id?><?=$pageq?>"><?=$LANG['settlements-details:th-transport']?></a></th><th class="ex"><a href="sort/margin/settlements/<?=$id?><?=$pageq?>"><?=$LANG['settlements-details:th-margin']?></a></th><th><a href="sort/profit/settlements/<?=$id?><?=$pageq?>"><?=$LANG['settlements-details:th-profit']?></a></th><th><a href="sort/settlement/settlements/<?=$id?><?=$pageq?>"><?=$LANG['settlements-details:th-amount']?></a></th><th><a href="sort/time/settlements/<?=$id?><?=$pageq?>"><?=$LANG['settlements-details:th-time']?></a></th><th style="text-align: right;"><a href="sort/-/settlements/<?=$id?><?=$pageq?>"><button style="width: 20px;" type="button" class="btn btn-xs btn-default">X</button></a></th></tr></thead>
 				<tbody>
-				<?php foreach($inventory[$id] as $key => $val):?>
+				<?php foreach($paged as $key => $val):?>
 					<tr>
 					<td>
 					<?php if($val['type']=='x'):
@@ -46,7 +48,7 @@
 					<td><?php echo date('d.m.Y H:i',($val['time']?$val['time']:0));?></td>
 					<td style="text-align: right;">
 					<?php if($val['type']=='x'):?>
-					<a href="settlement/delete/<?php echo $id;?>/<?php echo $key;?>"><button type="button" class="btn btn-xs btn-danger"><?=$LANG['button-delete']?></button></a>
+					<a href="settlement/delete/<?php echo $id;?>/<?php echo $key;?><?=$pageq?>"><button type="button" class="btn btn-xs btn-danger"><?=$LANG['button-delete']?></button></a>
 					<?php else:?>
 					<button type="button" class="btn btn-xs btn-disabled"><?=$LANG['button-delete']?></button>
 					<?php endif;?>
@@ -56,3 +58,4 @@
 				</tbody>
             </table>
           </div>
+          <?=$shop->pager($pager,'settlements/'.$id)?>
