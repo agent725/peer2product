@@ -199,8 +199,8 @@ translation** is supplied in `translations/frontend-DUTCH.json`.
 
 ### 2.15 Paging long lists
 
-The **Products**, **Orders**, **Categories**, **Modifiers**, **Transport** and **Settlements**
-lists show at most **24 entries per page**. When a list is short enough to fit on one page, no pager is
+The **Products**, **Orders**, **Categories**, **Modifiers**, **Transport**, **Countries**
+and **Settlements** lists show at most **24 entries per page**. When a list is short enough to fit on one page, no pager is
 shown at all. When it is not, a pager appears above and below the list:
 
 ```
@@ -213,7 +213,8 @@ Showing 25-48 of 63
   first and last page so you can always jump to the ends. Gaps are shown as `…`.
 * The page you are on is highlighted, and the summary line tells you which slice of the list
   you are looking at.
-* Reordering items (the **▲ / ▼** arrows on Categories, Modifiers and Transport) and deleting
+* Reordering items (the **▲ / ▼** arrows on Categories, Modifiers, Transport and Countries)
+  and deleting
   an item keep you on the same page — after a delete, the list simply refills from the next
   page.
 * Sorting on the Orders and Products pages applies to the whole list, not just the page you
