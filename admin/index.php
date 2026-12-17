@@ -32,14 +32,12 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
    *   PRODUCTS/MAIN CATEGORY
    */
 
-  $f3->route('GET|POST /login',
-    function($f3) {
+    function handler_login($f3) {
       $f3->reroute('/');
     }
-  );
+  $f3->route('GET|POST /login', 'handler_login');
 
-  $f3->route('GET /',
-    function($f3) {
+    function handler_root($f3) {
       global $LANG,$AUTH,$SESSION,$FUNC;
       $f3->set('LANG',$LANG);
       $directories = array(
@@ -71,9 +69,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
       $f3->set('SESSION',$SESSION);
       echo View::instance()->render('backoffice.htm');
     }
-  );
+  $f3->route('GET /', 'handler_root');
 
-  $sort_handler = function($f3,$params) {
+  function sort_handler($f3,$params) {
       global $SESSION,$FUNC;
       $reroute = $params['page'];
       // DEBUG: echo $reroute;
@@ -87,13 +85,12 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
       // stay on the page the user was looking at
       $page = (int)$f3->get('GET.page');
       $f3->reroute('/'.$reroute.(isset($params['id']) ? '/'.$params['id'] : '').($page>1?'?page='.$page:''));
-    };
-  $f3->route('GET /sort/@key/@page', $sort_handler);
-  $f3->route('GET /sort/@key/@page/@id', $sort_handler);
+    }
+  $f3->route('GET /sort/@key/@page', 'sort_handler');
+  $f3->route('GET /sort/@key/@page/@id', 'sort_handler');
 
   if($AUTH['Orders']>=$SESSION['authrole']) {
-    $f3->route('GET|POST /orders',
-      function($f3) {
+      function handler_orders($f3) {
         global $LANG,$SESSION,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SIDEBAR'));
@@ -112,10 +109,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','orders.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /orders', 'handler_orders');
 
-    $f3->route('GET|POST /order/@id',
-      function($f3,$params) {
+      function handler_order_id($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SIDEBAR'));
@@ -163,10 +159,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','orderview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /order/@id', 'handler_order_id');
 
-    $f3->route('GET|POST /order/ajax/@id/@set',
-      function($f3,$params) {
+      function handler_order_ajax_id_set($f3,$params) {
         global $FUNC;
         $id = $params['id'];
         // get order and amend status entries
@@ -202,10 +197,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         // return status information
         echo $FUNC->order_status($order[$id],2);
       }
-    );
+    $f3->route('GET|POST /order/ajax/@id/@set', 'handler_order_ajax_id_set');
 
-    $f3->route('GET /order/edit/@id',
-      function($f3,$params) {
+      function handler_order_edit_id($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SIDEBAR'));
@@ -229,10 +223,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET /order/edit/@id', 'handler_order_edit_id');
 
-    $f3->route('GET /order/delete/@id',
-      function($f3,$params) {
+      function handler_order_delete_id($f3,$params) {
         $id = $params['id'];
         $file = $f3->get('DATA').$f3->get('ORDERS').$id;
         if(file_exists($file.'.json')) {
@@ -244,12 +237,11 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         }
         $f3->reroute('/orders');
       }
-    );
+    $f3->route('GET /order/delete/@id', 'handler_order_delete_id');
   }
 
   if($AUTH['Products']>=$SESSION['authrole']) {
-    $f3->route('GET|POST /products',
-      function($f3) {
+      function handler_products($f3) {
         global $LANG,$SESSION,$FUNC;
         $f3->set('LANG',$LANG);
         $notify['type'] = FALSE;
@@ -325,10 +317,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','products.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /products', 'handler_products');
 
-    $f3->route('GET /product/new',
-      function($f3,$params) {
+      function handler_product_new($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SIDEBAR'));
@@ -362,10 +353,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET /product/new', 'handler_product_new');
 
-    $f3->route('GET /product/@id',
-      function($f3,$params) {
+      function handler_product_id($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SIDEBAR'));
@@ -395,10 +385,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET /product/@id', 'handler_product_id');
 
-    $f3->route('GET /product/delete/@id',
-      function($f3,$params) {
+      function handler_product_delete_id($f3,$params) {
         $id = $params['id'];
         $directory = $f3->get('DATA').$f3->get('PRODUCTS').$id;
         shell_exec('rm -rf '.$directory);
@@ -406,10 +395,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         //rmdir($directory);
         $f3->reroute('/products');
       }
-    );
+    $f3->route('GET /product/delete/@id', 'handler_product_delete_id');
 
-    $f3->route('GET /product/stock/@id/@action',
-      function($f3,$params) {
+      function handler_product_stock_id_action($f3,$params) {
         global $FUNC;
         $id = $params['id'];
         $action = $params['action'];
@@ -427,12 +415,11 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $FUNC->put_stocks($directory,$array);
         echo ($array[$id]['stock']!=-1?$array[$id]['stock']:'∞');
       }
-    );
+    $f3->route('GET /product/stock/@id/@action', 'handler_product_stock_id_action');
   }
 
   if($AUTH['Categories']>=$SESSION['authrole']) {
-    $f3->route('GET|POST /categories',
-      function($f3) {
+      function handler_categories($f3) {
         global $LANG,$SESSION,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SIDEBAR'));
@@ -462,10 +449,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','categories.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /categories', 'handler_categories');
 
-    $f3->route('GET /category/new',
-      function($f3,$params) {
+      function handler_category_new($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SIDEBAR'));
@@ -486,10 +472,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('paragraph','When adding a category, you can make it select products through tag words. Each product that has the same tags will be listed under this category.');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET /category/new', 'handler_category_new');
 
-    $f3->route('GET /category/@id',
-      function($f3,$params) {
+      function handler_category_id($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SIDEBAR'));
@@ -511,10 +496,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET /category/@id', 'handler_category_id');
 
-    $f3->route('GET /category/delete/@id',
-      function($f3,$params) {
+      function handler_category_delete_id($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $id = $params['id'];
@@ -523,10 +507,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $FUNC->put_json($f3->get('DATA').'categories.json',$json);
         $f3->reroute('/categories');
       }
-    );
+    $f3->route('GET /category/delete/@id', 'handler_category_delete_id');
 
-    $f3->route('GET /category/move/@id/@action',
-      function($f3,$params) {
+      function handler_category_move_id_action($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $id = $params['id'];
@@ -538,12 +521,11 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $page = (int)$f3->get('GET.page');
         $f3->reroute('/categories'.($page>1?'?page='.$page:''));
       }
-    );
+    $f3->route('GET /category/move/@id/@action', 'handler_category_move_id_action');
   }
 
   if($AUTH['Vendors']>=$SESSION['authrole']) {
-    $f3->route('GET|POST /vendors',
-      function($f3) {
+      function handler_vendors($f3) {
         global $LANG,$SESSION,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SIDEBAR'));
@@ -575,10 +557,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','vendors.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /vendors', 'handler_vendors');
 
-    $f3->route('GET|POST /vendor/new',
-      function($f3,$params) {
+      function handler_vendor_new($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SIDEBAR'));
@@ -623,10 +604,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /vendor/new', 'handler_vendor_new');
 
-    $f3->route('GET|POST /vendor/@id',
-      function($f3,$params) {
+      function handler_vendor_id($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SIDEBAR'));
@@ -685,20 +665,18 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /vendor/@id', 'handler_vendor_id');
 
-    $f3->route('GET /vendor/delete/@id',
-      function($f3,$params) {
+      function handler_vendor_delete_id($f3,$params) {
         $id = $params['id'];
         $directory = $f3->get('DATA').$f3->get('VENDORS').$id;
         unlink($directory.'/vendor.json');
         rmdir($directory);
         $f3->reroute('/vendors');
       }
-    );
+    $f3->route('GET /vendor/delete/@id', 'handler_vendor_delete_id');
 
-    $f3->route('GET /vendor/ajax/status/@vendorid',
-      function($f3,$params) {
+      function handler_vendor_ajax_status_vendorid($f3,$params) {
         global $LANG,$FUNC;
         $vendors = $FUNC->get_vendors( $f3->get('DATA').$f3->get('VENDORS') );
         $vendorid = $params['vendorid'];
@@ -727,12 +705,11 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         }
 
       }
-    );
+    $f3->route('GET /vendor/ajax/status/@vendorid', 'handler_vendor_ajax_status_vendorid');
   }
 
   if($AUTH['Settlements']>=$SESSION['authrole']) {
-    $f3->route('GET|POST /settlements',
-      function($f3) {
+      function handler_settlements($f3) {
         global $LANG,$SESSION,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SIDEBAR'));
@@ -790,10 +767,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','settlements.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /settlements', 'handler_settlements');
 
-    $f3->route('GET|POST /settlements/@id',
-      function($f3,$params) {
+      function handler_settlements_id($f3,$params) {
         global $LANG,$SESSION,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SIDEBAR'));
@@ -853,11 +829,10 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','settlements-details.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /settlements/@id', 'handler_settlements_id');
 
     $f3->redirect('GET|HEAD /settlement/new', '/settlement/new/0');
-    $f3->route('GET /settlement/new/@id*',
-      function($f3,$params) {
+      function handler_settlement_new_id($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SIDEBAR'));
@@ -885,10 +860,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET /settlement/new/@id*', 'handler_settlement_new_id');
 
-    $f3->route('GET /settlement/delete/@vendorid/@orderid',
-      function($f3,$params) {
+      function handler_settlement_delete_vendorid_orderid($f3,$params) {
         $vendorid = $params['vendorid'];
         $orderid = $params['orderid'];
         $directory = $f3->get('DATA').$f3->get('SETTLEMENTS').$vendorid;
@@ -897,7 +871,7 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $page = (int)$f3->get('GET.page');
         $f3->reroute('/settlements'.($vendorid?'/'.$vendorid:'').($page>1?'?page='.$page:''));
       }
-    );
+    $f3->route('GET /settlement/delete/@vendorid/@orderid', 'handler_settlement_delete_vendorid_orderid');
   }
 
   /*
@@ -905,8 +879,7 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
    */
 
   if($AUTH['Settings']>=$SESSION['authrole']) {
-    $f3->route('GET|POST /settings',
-      function($f3) {
+      function handler_settings($f3) {
         global $LANG,$AUTH,$SESSION,$FUNC;        
         $f3->set('LANG',$LANG);
         if($AUTH['Settings']<=$SESSION['authrole']) { $f3->reroute('/settings/reporting'); }
@@ -989,10 +962,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /settings', 'handler_settings');
 
-    $f3->route('GET|POST /settings/reporting',
-      function($f3) {
+      function handler_settings_reporting($f3) {
         global $LANG,$SESSION,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SETTINGSBAR'));
@@ -1026,10 +998,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /settings/reporting', 'handler_settings_reporting');
 
-    $f3->route('GET|POST /settings/modifiers',
-      function($f3) {
+      function handler_settings_modifiers($f3) {
         global $LANG,$SESSION,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SETTINGSBAR'));
@@ -1055,10 +1026,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','settings-modifiers.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /settings/modifiers', 'handler_settings_modifiers');
 
-    $f3->route('GET /settings/modifier/new',
-      function($f3,$params) {
+      function handler_settings_modifier_new($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('sidebar',$f3->get('SETTINGSBAR'));
         $f3->set('sidebar_active','settings/modifiers');
@@ -1080,10 +1050,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET /settings/modifier/new', 'handler_settings_modifier_new');
 
-    $f3->route('GET /settings/modifier/@id',
-      function($f3,$params) {
+      function handler_settings_modifier_id($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SETTINGSBAR'));
@@ -1107,10 +1076,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET /settings/modifier/@id', 'handler_settings_modifier_id');
 
-    $f3->route('GET /settings/modifier/delete/@id',
-      function($f3,$params) {
+      function handler_settings_modifier_delete_id($f3,$params) {
         global $LANG,$FUNC;
         $id = $params['id'];
         $json = $FUNC->get_json($f3->get('DATA').'modifiersmath.json');
@@ -1120,10 +1088,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $page = (int)$f3->get('GET.page');
         $f3->reroute('/settings/modifiers'.($page>1?'?page='.$page:''));
       }
-    );
+    $f3->route('GET /settings/modifier/delete/@id', 'handler_settings_modifier_delete_id');
 
-    $f3->route('GET /settings/modifier/move/@id/@action',
-      function($f3,$params) {
+      function handler_settings_modifier_move_id_action($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $id = $params['id'];
@@ -1135,10 +1102,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $page = (int)$f3->get('GET.page');
         $f3->reroute('/settings/modifiers'.($page>1?'?page='.$page:''));
       }
-    );
+    $f3->route('GET /settings/modifier/move/@id/@action', 'handler_settings_modifier_move_id_action');
 
-    $f3->route('GET|POST /settings/transport',
-      function($f3) {
+      function handler_settings_transport($f3) {
         global $LANG,$SESSION,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SETTINGSBAR'));
@@ -1164,10 +1130,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','settings-transport.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /settings/transport', 'handler_settings_transport');
 
-    $f3->route('GET /settings/transport/new',
-      function($f3,$params) {
+      function handler_settings_transport_new($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SETTINGSBAR'));
@@ -1190,10 +1155,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET /settings/transport/new', 'handler_settings_transport_new');
 
-    $f3->route('GET /settings/transport/@id',
-      function($f3,$params) {
+      function handler_settings_transport_id($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SETTINGSBAR'));
@@ -1217,10 +1181,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET /settings/transport/@id', 'handler_settings_transport_id');
 
-    $f3->route('GET /settings/transport/delete/@id',
-      function($f3,$params) {
+      function handler_settings_transport_delete_id($f3,$params) {
         global $LANG,$FUNC;
         $id = $params['id'];
         $json = $FUNC->get_json($f3->get('DATA').'transportmath.json');
@@ -1230,10 +1193,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $page = (int)$f3->get('GET.page');
         $f3->reroute('/settings/transport'.($page>1?'?page='.$page:''));
       }
-    );
+    $f3->route('GET /settings/transport/delete/@id', 'handler_settings_transport_delete_id');
 
-    $f3->route('GET /settings/transport/move/@id/@action',
-      function($f3,$params) {
+      function handler_settings_transport_move_id_action($f3,$params) {
         global $FUNC;
         $id = $params['id'];
         $action = $params['action'];
@@ -1244,10 +1206,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $page = (int)$f3->get('GET.page');
         $f3->reroute('/settings/transport'.($page>1?'?page='.$page:''));
       }
-    );
+    $f3->route('GET /settings/transport/move/@id/@action', 'handler_settings_transport_move_id_action');
 
-    $f3->route('GET|POST /settings/countries',
-      function($f3) {
+      function handler_settings_countries($f3) {
         global $LANG,$SESSION,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SETTINGSBAR'));
@@ -1269,15 +1230,18 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
           $inventory[strtolower($item[1])] = ucfirst($item[0]);
           $FUNC->put_json($f3->get('DATA').'countries.json',$inventory);
         }
+        // paginate the list for display
+        $pager = $FUNC->paginate($inventory,$f3->get('GET.page'));
         // dump on screen :)
-        $f3->set('inventory',$inventory);
+        $f3->set('shop',$FUNC);
+        $f3->set('inventory',$pager['items']);
+        $f3->set('pager',$pager);
         $f3->set('content','settings-countries.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /settings/countries', 'handler_settings_countries');
 
-    $f3->route('GET /settings/country/new',
-      function($f3,$params) {
+      function handler_settings_country_new($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SETTINGSBAR'));
@@ -1293,10 +1257,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET /settings/country/new', 'handler_settings_country_new');
 
-    $f3->route('GET /settings/country/@id',
-      function($f3,$params) {
+      function handler_settings_country_id($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SETTINGSBAR'));
@@ -1318,21 +1281,21 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET /settings/country/@id', 'handler_settings_country_id');
 
-    $f3->route('GET /settings/country/delete/@id',
-      function($f3,$params) {
+      function handler_settings_country_delete_id($f3,$params) {
         global $FUNC;
         $id = $params['id'];
         $json = $FUNC->get_json($f3->get('DATA').'countries.json');
         unset($json[$id]);
         $FUNC->put_json($f3->get('DATA').'countries.json',$json);
-        $f3->reroute('/settings/countries');
+                // stay on the page the user was looking at
+        $page = (int)$f3->get('GET.page');
+        $f3->reroute('/settings/countries'.($page>1?'?page='.$page:''));
       }
-    );
+    $f3->route('GET /settings/country/delete/@id', 'handler_settings_country_delete_id');
 
-    $f3->route('GET /settings/country/move/@id/@action',
-      function($f3,$params) {
+      function handler_settings_country_move_id_action($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $id = $params['id'];
@@ -1340,12 +1303,13 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $json = $FUNC->get_json($f3->get('DATA').'countries.json');
         $json = $FUNC->move_element_in_array($json,$action,$id);
         $FUNC->put_json($f3->get('DATA').'countries.json',$json);
-        $f3->reroute('/settings/countries');
+                // stay on the page the user was looking at
+        $page = (int)$f3->get('GET.page');
+        $f3->reroute('/settings/countries'.($page>1?'?page='.$page:''));
       }
-    );
+    $f3->route('GET /settings/country/move/@id/@action', 'handler_settings_country_move_id_action');
 
-    $f3->route('GET|POST /settings/gateways',
-      function($f3) {
+      function handler_settings_gateways($f3) {
         global $LANG,$SESSION,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SETTINGSBAR'));
@@ -1366,10 +1330,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','settings-gateways.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /settings/gateways', 'handler_settings_gateways');
 
-    $f3->route('GET /settings/gateway/@id',
-      function($f3,$params) {
+      function handler_settings_gateway_id($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SETTINGSBAR'));
@@ -1389,10 +1352,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET /settings/gateway/@id', 'handler_settings_gateway_id');
 
-    $f3->route('GET|POST /settings/users',
-      function($f3) {
+      function handler_settings_users($f3) {
         global $LANG,$SESSION,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SETTINGSBAR'));
@@ -1432,10 +1394,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','settings-users.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /settings/users', 'handler_settings_users');
 
-    $f3->route('GET /settings/user/new',
-      function($f3,$params) {
+      function handler_settings_user_new($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SETTINGSBAR'));
@@ -1457,10 +1418,9 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET /settings/user/new', 'handler_settings_user_new');
 
-    $f3->route('GET /settings/user/@id',
-      function($f3,$params) {
+      function handler_settings_user_id($f3,$params) {
         global $LANG,$FUNC;
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SETTINGSBAR'));
@@ -1484,20 +1444,18 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET /settings/user/@id', 'handler_settings_user_id');
 
-    $f3->route('GET /settings/user/delete/@id',
-      function($f3,$params) {
+      function handler_settings_user_delete_id($f3,$params) {
         $id = $params['id'];
         $directory = $f3->get('DATA').$f3->get('USERS').$id;
         unlink($directory.'/user.json');
         rmdir($directory);
         $f3->reroute('/settings/users');
       }
-    );
+    $f3->route('GET /settings/user/delete/@id', 'handler_settings_user_delete_id');
 
-    $f3->route('GET|POST /settings/translate',
-      function($f3) {
+      function handler_settings_translate($f3) {
         global $LANG,$AUTH,$SESSION,$FUNC;        
         $f3->set('LANG',$LANG);
         $f3->set('sidebar',$f3->get('SETTINGSBAR'));
@@ -1533,26 +1491,24 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
         $f3->set('content','editview.htm');
         echo View::instance()->render('backoffice.htm');
       }
-    );
+    $f3->route('GET|POST /settings/translate', 'handler_settings_translate');
 
   }
 
-  $f3->route('GET /logout',
-    function($f3,$params) {
+    function handler_logout($f3,$params) {
       $SESSION = $f3->get('SESSION');
       unset($SESSION['auth']);
       unset($SESSION['authID']);
       $f3->set('SESSION',$SESSION);
       $f3->reroute('/login');
     }
-  );
+  $f3->route('GET /logout', 'handler_logout');
 
 } else {
 
   $f3->redirect('GET|HEAD /', '/login');
 
-  $f3->route('GET|POST /@url*',
-    function($f3,$params) {
+    function handler_url($f3,$params) {
       global $LANG,$FUNC;
       $f3->set('LANG',$LANG);
       switch($params['url']) {
@@ -1591,7 +1547,7 @@ if(isset($SESSION['auth']) && isset($SESSION['authID']) && $SESSION['authID']==s
           $f3->reroute('/login');
       }
     }
-  );
+  $f3->route('GET|POST /@url*', 'handler_url');
 
 }
 
